@@ -2,7 +2,7 @@ export default function Nav({ page, setPage, cartCount, tableId }) {
   return (
     <nav className="nav">
       <div>
-        <div className="nav-logo">Zaffran</div>
+        <div className="nav-logo">Lunar Latte</div>
         {tableId && <div className="nav-table">Table {tableId}</div>}
       </div>
       <div className="nav-tabs">

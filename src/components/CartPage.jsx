@@ -4,9 +4,10 @@ import { getOrders, saveOrders } from "../utils/storage";
 export default function CartPage({ cart, setCart, tableId, onPlaced }) {
   const [placing, setPlacing] = useState(false);
 
-  const updateQty = (id, delta) =>
-    setCart((p) =>
-      p.map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0)
+  // Change the quantity of an item by delta (positive or negative)
+  const changeItemQty = (id, delta) =>
+    setCart((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, qty: c.qty + delta } : c)).filter((c) => c.qty > 0)
     );
 
   const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
@@ -65,9 +66,9 @@ export default function CartPage({ cart, setCart, tableId, onPlaced }) {
             <div className="ci-price">₹{item.price} each</div>
           </div>
           <div className="ci-controls">
-            <button className="qty-btn" onClick={() => updateQty(item.id, -1)}>−</button>
+            <button className="qty-btn" onClick={() => changeItemQty(item.id, -1)}>−</button>
             <span className="qty-num">{item.qty}</span>
-            <button className="qty-btn" onClick={() => updateQty(item.id, 1)}>+</button>
+            <button className="qty-btn" onClick={() => changeItemQty(item.id, 1)}>+</button>
           </div>
         </div>
       ))}

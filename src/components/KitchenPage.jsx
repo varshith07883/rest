@@ -1,27 +1,52 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { getOrders, saveOrders } from "../utils/storage";
 import { STATUS_FLOW, STATUS_COLOR } from "../data/menuData";
 
 export default function KitchenPage() {
   const [orders, setOrders] = useState(getOrders());
+  const lastJSON = useRef(JSON.stringify(orders));
 
   useEffect(() => {
-    const interval = setInterval(() => setOrders(getOrders()), 2000);
+    const tick = () => {
+      try {
+        const fresh = getOrders();
+        const json = JSON.stringify(fresh);
+        if (json !== lastJSON.current) {
+          lastJSON.current = json;
+          setOrders(fresh);
+        }
+      } catch (e) {
+        console.error("Error reading orders:", e);
+      }
+    };
+
+    const interval = setInterval(tick, 2000);
     return () => clearInterval(interval);
   }, []);
 
-  const updateStatus = (orderId, status) => {
+  // Set status for a single order id and persist
+  const setOrderStatus = (orderId, status) => {
     const updated = orders.map((o) => (o.id === orderId ? { ...o, status } : o));
     saveOrders(updated);
+    lastJSON.current = JSON.stringify(updated);
     setOrders(updated);
   };
 
   const handleClear = () => {
-    if (window.confirm("Clear all served orders?")) {
-      const active = orders.filter((o) => o.status !== "Served");
-      saveOrders(active);
-      setOrders(active);
+    const servedCount = orders.filter((o) => o.status === "Served").length;
+    if (servedCount === 0) {
+      window.alert("There are no served orders to clear.");
+      return;
     }
+
+    const ok = window.confirm(`Clear ${servedCount} served order${servedCount > 1 ? "s" : ""}?`);
+    if (!ok) return;
+
+    const active = orders.filter((o) => o.status !== "Served");
+    saveOrders(active);
+    lastJSON.current = JSON.stringify(active);
+    setOrders(active);
+    console.log(`Cleared ${servedCount} served orders`);
   };
 
   return (
@@ -87,7 +112,7 @@ export default function KitchenPage() {
                   <button
                     key={s}
                     className={`status-btn ${order.status === s ? "active-status" : ""}`}
-                    onClick={() => updateStatus(order.id, s)}
+                    onClick={() => setOrderStatus(order.id, s)}
                   >
                     {s}
                   </button>

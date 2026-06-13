@@ -6,22 +6,25 @@ export default function MenuPage({ cart, setCart }) {
 
   const filtered = cat === "All" ? MENU : MENU.filter((m) => m.category === cat);
 
-  const qty = (id) => cart.find((c) => c.id === id)?.qty || 0;
+  // Return quantity for a given menu item id
+  const getQty = (id) => cart.find((c) => c.id === id)?.qty || 0;
 
-  const add = (item) =>
-    setCart((p) =>
-      p.find((c) => c.id === item.id)
-        ? p.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c))
-        : [...p, { ...item, qty: 1 }]
+  // Add one unit of an item to the cart, or add new item with qty 1
+  const addItem = (item) =>
+    setCart((prev) =>
+      prev.find((c) => c.id === item.id)
+        ? prev.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c))
+        : [...prev, { ...item, qty: 1 }]
     );
 
-  const dec = (id) =>
-    setCart((p) =>
-      p.map((c) => (c.id === id ? { ...c, qty: c.qty - 1 } : c)).filter((c) => c.qty > 0)
+  // Decrease quantity for an item id and remove if qty falls to 0
+  const removeOneItem = (id) =>
+    setCart((prev) =>
+      prev.map((c) => (c.id === id ? { ...c, qty: c.qty - 1 } : c)).filter((c) => c.qty > 0)
     );
 
   return (
-    <>
+    <div className="menu-page">
       <div className="hero">
         <div className="tag">Fine Dining</div>
         <h1>Our Menu</h1>
@@ -50,15 +53,15 @@ export default function MenuPage({ cart, setCart }) {
               <div className="card-desc">{item.desc}</div>
               <div className="card-footer">
                 <div className="card-price">₹{item.price}</div>
-                {qty(item.id) === 0 ? (
-                  <button className="add-btn" onClick={() => add(item)}>
+                {getQty(item.id) === 0 ? (
+                  <button className="add-btn" onClick={() => addItem(item)}>
                     + Add
                   </button>
                 ) : (
                   <div className="qty-ctrl">
-                    <button className="qty-btn" onClick={() => dec(item.id)}>−</button>
-                    <span className="qty-num">{qty(item.id)}</span>
-                    <button className="qty-btn" onClick={() => add(item)}>+</button>
+                    <button className="qty-btn" onClick={() => removeOneItem(item.id)}>−</button>
+                    <span className="qty-num">{getQty(item.id)}</span>
+                    <button className="qty-btn" onClick={() => addItem(item)}>+</button>
                   </div>
                 )}
               </div>
@@ -66,6 +69,6 @@ export default function MenuPage({ cart, setCart }) {
           </div>
         ))}
       </div>
-    </>
+    </div>
   );
 }
